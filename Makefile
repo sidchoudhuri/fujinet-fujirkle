@@ -62,11 +62,30 @@ endif
 coco3:
 	$(MAKE) coco MAKE_COCO3=COCO3
 
+# Commodore 64 (cc65). Not in PLATFORMS yet: only the C64 Ultimate build has
+# been tried, on an Ultimate's own network with no FujiNet:
+#   make c64 C64U=1    r2r/c64/fujirkle.prg
+# It reaches the server through the Ultimate Command Interface, directly or
+# through a relay (src/c64/c64u.c), and keeps app keys on the drive it was
+# loaded from (src/c64/fujinet.c). C64U_DEBUG=1 shows each request's result.
+# The game ends below $C000, where the screen and character set go.
+ifdef C64U
+  CFLAGS_EXTRA_C64 += -DC64U -DCUSTOM_FUJINET_CALLS
+  ifdef C64U_DEBUG
+    CFLAGS_EXTRA_C64 += -DC64U_DEBUG
+  endif
+endif
+LDFLAGS_EXTRA_C64 += -Wl -D,__HIMEM__=0xC000
+
 # MS-DOS (Watcom): bundle AUTOEXEC.BAT into the disk image
 msdos/disk-post::
 	mcopy -t -i $(DISK) src/msdos/AUTOEXEC.BAT "::AUTOEXEC.BAT"
 
 include mekkogx/toplevel-rules.mk
+
+# C64 is not in PLATFORMS (see above), so `make c64` needs spelling out
+.PHONY: c64
+c64: $(R2R_DIR)/c64/$(PRODUCT)
 
 #################################################################
 ## CUSTOM DISTRIBUTION RECIPES                                 ##
